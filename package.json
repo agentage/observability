@@ -128,5 +128,23 @@
     "@vercel/otel": {
       "optional": true
     }
+  },
+  "overrides": {
+    "@opentelemetry/sdk-trace-base": {
+      "@opentelemetry/api": "$@opentelemetry/api"
+    },
+    "@opentelemetry/sdk-trace-node": {
+      "@opentelemetry/api": "$@opentelemetry/api"
+    },
+    "@opentelemetry/sdk-logs": {
+      "@opentelemetry/api": "$@opentelemetry/api"
+    },
+    "@opentelemetry/sdk-metrics": {
+      "@opentelemetry/api": "$@opentelemetry/api"
+    },
+    "@vercel/otel": {
+      "@opentelemetry/instrumentation": "$@opentelemetry/instrumentation",
+      "@opentelemetry/resources": "$@opentelemetry/resources"
+    }
   }
 }
