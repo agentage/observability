@@ -109,7 +109,7 @@
   },
   "peerDependencies": {
     "@modelcontextprotocol/sdk": ">=1.11 <2",
-    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/instrumentation-amqplib": "^0.72.0",
     "@opentelemetry/instrumentation-mongodb": "^0.78.0",
     "@opentelemetry/instrumentation-pg": "^0.78.0",
