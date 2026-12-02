@@ -59,12 +59,12 @@
     "smoke:stdio": "node ./test/fixtures/stdio-guard.mjs"
   },
   "dependencies": {
-    "@opentelemetry/exporter-trace-otlp-http": "^0.301.2",
-    "@opentelemetry/instrumentation": "^0.301.2",
-    "@opentelemetry/instrumentation-express": "^0.73.0",
-    "@opentelemetry/instrumentation-http": "^0.301.2",
-    "@opentelemetry/instrumentation-undici": "^0.35.1",
-    "@opentelemetry/resources": "3.1.1",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.223.0",
+    "@opentelemetry/instrumentation": "^0.223.0",
+    "@opentelemetry/instrumentation-express": "^0.54.0",
+    "@opentelemetry/instrumentation-http": "^0.223.0",
+    "@opentelemetry/instrumentation-undici": "^0.16.0",
+    "@opentelemetry/resources": "2.12.0",
     "@opentelemetry/sdk-trace-base": "^2.2.0",
     "@opentelemetry/sdk-trace-node": "^2.11.0",
     "@opentelemetry/semantic-conventions": "^1.43.0",
@@ -73,11 +73,11 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@modelcontextprotocol/sdk": "^1.30.0",
-    "@opentelemetry/api": "1.10.0",
-    "@opentelemetry/instrumentation-amqplib": "^0.72.0",
-    "@opentelemetry/instrumentation-mongodb": "^0.78.0",
-    "@opentelemetry/instrumentation-pg": "^0.78.0",
-    "@opentelemetry/instrumentation-redis": "^0.73.0",
+    "@opentelemetry/api": "1.9.0",
+    "@opentelemetry/instrumentation-amqplib": "^0.53.0",
+    "@opentelemetry/instrumentation-mongodb": "^0.59.0",
+    "@opentelemetry/instrumentation-pg": "^0.59.0",
+    "@opentelemetry/instrumentation-redis": "^0.54.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.2.0",
     "@types/react": "^19.3.0",
@@ -98,11 +98,11 @@
   },
   "peerDependencies": {
     "@modelcontextprotocol/sdk": ">=1.11 <2",
-    "@opentelemetry/api": "^1.9.0",
-    "@opentelemetry/instrumentation-amqplib": "^0.72.0",
-    "@opentelemetry/instrumentation-mongodb": "^0.78.0",
-    "@opentelemetry/instrumentation-pg": "^0.78.0",
-    "@opentelemetry/instrumentation-redis": "^0.73.0",
+    "@opentelemetry/api": ">=1.9.0 <1.10.0",
+    "@opentelemetry/instrumentation-amqplib": "^0.53.0",
+    "@opentelemetry/instrumentation-mongodb": "^0.59.0",
+    "@opentelemetry/instrumentation-pg": "^0.59.0",
+    "@opentelemetry/instrumentation-redis": "^0.54.0",
     "@vercel/otel": ">=2",
     "react": ">=18"
   },
@@ -127,24 +127,6 @@
     },
     "@vercel/otel": {
       "optional": true
-    }
-  },
-  "overrides": {
-    "@opentelemetry/sdk-trace-base": {
-      "@opentelemetry/api": "$@opentelemetry/api"
-    },
-    "@opentelemetry/sdk-trace-node": {
-      "@opentelemetry/api": "$@opentelemetry/api"
-    },
-    "@opentelemetry/sdk-logs": {
-      "@opentelemetry/api": "$@opentelemetry/api"
-    },
-    "@opentelemetry/sdk-metrics": {
-      "@opentelemetry/api": "$@opentelemetry/api"
-    },
-    "@vercel/otel": {
-      "@opentelemetry/instrumentation": "$@opentelemetry/instrumentation",
-      "@opentelemetry/resources": "$@opentelemetry/resources"
     }
   }
 }
