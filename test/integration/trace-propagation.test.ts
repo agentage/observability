@@ -4,11 +4,14 @@ import type express from 'express';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { registerInstrumentations } from '@opentelemetry/instrumentation';
 import { HttpInstrumentation } from '@opentelemetry/instrumentation-http';
-import { InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base';
-import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
-import type { ReadableSpan } from '@opentelemetry/sdk-trace-base';
+import {
+  InMemorySpanExporter,
+  SimpleSpanProcessor,
+  TracerProvider,
+  type ReadableSpan,
+} from '@opentelemetry/sdk-trace';
 import { observeBrowser } from '../../src/browser.js';
-import { samplerFromTraceEnv } from '../../src/internal/tracer.js';
+import { registerTracerProvider, samplerFromTraceEnv } from '../../src/internal/tracer.js';
 
 const exporter = new InMemorySpanExporter();
 const globals = globalThis as unknown as Record<string, unknown>;
@@ -37,15 +40,15 @@ function browserTraceparent(): string {
 }
 
 beforeAll(async () => {
-  const provider = new NodeTracerProvider({
+  const provider = new TracerProvider({
     // The estate's production sampler at its harshest: keep nothing on our own.
     sampler: samplerFromTraceEnv({
       OTEL_TRACES_SAMPLER: 'parentbased_traceidratio',
       OTEL_TRACES_SAMPLER_ARG: '0',
     }),
-    spanProcessors: [new SimpleSpanProcessor(exporter)],
+    spanProcessors: [new SimpleSpanProcessor({ exporter })],
   });
-  provider.register();
+  registerTracerProvider(provider);
   registerInstrumentations({
     tracerProvider: provider,
     instrumentations: [new HttpInstrumentation()],

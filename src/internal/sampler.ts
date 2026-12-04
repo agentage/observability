@@ -6,7 +6,7 @@ import {
   TraceIdRatioBasedSampler,
   type Sampler,
   type SamplingResult,
-} from '@opentelemetry/sdk-trace-base';
+} from '@opentelemetry/sdk-trace';
 import { isHealthProbePath } from './config.js';
 
 // Next machinery spans: sub-ms, no route information, and they dominate the
@@ -26,8 +26,8 @@ const pathnameOf = (value: string): string => {
   }
 };
 
-// Last name token, not the second: at shouldSample time a client span is still
-// @vercel/otel's raw `fetch GET {url}`; FetchSpanNameProcessor renames it later.
+// Last name token, not the second: at shouldSample time a client span still has
+// its raw `fetch GET {url}` name; FetchSpanNameProcessor renames it later.
 const probeTargetOf = (attributes: Attributes, spanName: string): string => {
   for (const key of PROBE_ATTRS) {
     const value = attributes[key];
@@ -38,9 +38,9 @@ const probeTargetOf = (attributes: Attributes, spanName: string): string => {
 };
 
 /**
- * Drops probe/machinery noise the Next path emits (\@vercel/otel bypasses the
- * Node bootstrap's health filter): health-probe traces are killed at the root
- * (children follow via parent-based delegation), machinery spans individually.
+ * Drops probe/machinery noise the Next path emits: health-probe traces are
+ * killed at the root (children follow via parent-based delegation), machinery
+ * spans individually.
  * Outbound probes go too - a page polling `/health` is telling you about the
  * probed service, and that answer lives in its app state, not in a span. A
  * service that genuinely wants one records it with `span()`.
@@ -74,9 +74,9 @@ export class NextNoiseSampler implements Sampler {
 }
 
 /**
- * registerOTel's `traceSampler` overrides the SDK's own env handling, so this
- * replicates the estate contract: parentbased_traceidratio with
- * OTEL_TRACES_SAMPLER_ARG (absent/invalid/>=1 -> always-on root).
+ * The Next path passes this sampler explicitly, replicating the estate
+ * contract: parentbased_traceidratio with OTEL_TRACES_SAMPLER_ARG
+ * (absent/invalid/>=1 -> always-on root).
  */
 export function samplerFromEnv(env: NodeJS.ProcessEnv): Sampler {
   const arg = Number.parseFloat((env.OTEL_TRACES_SAMPLER_ARG ?? '').trim());

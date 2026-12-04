@@ -1,4 +1,17 @@
-import { diag, DiagLogLevel, type DiagLogger } from '@opentelemetry/api';
+import {
+  context,
+  diag,
+  DiagLogLevel,
+  propagation,
+  trace,
+  type DiagLogger,
+} from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
+import {
+  CompositePropagator,
+  W3CBaggagePropagator,
+  W3CTraceContextPropagator,
+} from '@opentelemetry/core';
 import { registerInstrumentations } from '@opentelemetry/instrumentation';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import {
@@ -16,9 +29,9 @@ import {
   BatchSpanProcessor,
   ParentBasedSampler,
   TraceIdRatioBasedSampler,
+  TracerProvider,
   type Sampler,
-} from '@opentelemetry/sdk-trace-base';
-import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
+} from '@opentelemetry/sdk-trace';
 import { ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
 import { type TracingConfig } from './config.js';
 import { instrumentations } from './instrumentations.js';
@@ -103,30 +116,45 @@ function resourceFor(config: TracingConfig): Resource {
   return base.merge(detectResources({ detectors: [envDetector, processDetector, hostDetector] }));
 }
 
+/** The registration defaults formerly supplied by NodeTracerProvider. */
+export function registerTracerProvider(provider: TracerProvider): void {
+  trace.setGlobalTracerProvider(provider);
+  const contextManager = new AsyncLocalStorageContextManager();
+  contextManager.enable();
+  context.setGlobalContextManager(contextManager);
+  propagation.setGlobalPropagator(
+    new CompositePropagator({
+      propagators: [new W3CTraceContextPropagator(), new W3CBaggagePropagator()],
+    })
+  );
+}
+
 /**
  * Start the tracer. Endpoint, headers and sampler all come from the standard
  * OTEL_* env; this wires the ESM loader hook, the minimal instrumentation set,
  * the explicit OTLP pipeline and a bounded flush on shutdown.
  */
-export async function startTracing(config: TracingConfig): Promise<void> {
+export async function startTracing(config: TracingConfig, sampler?: Sampler): Promise<void> {
   configureDiagnostics(process.env.OTEL_LOG_LEVEL);
 
   // ESM-only patching: `--require`-style monkeypatching cannot see `import`ed
   // modules, so Express/HTTP spans silently vanish without this loader hook.
   registerLoaderHook();
 
-  const provider = new NodeTracerProvider({
+  const provider = new TracerProvider({
     resource: resourceFor(config),
-    sampler: samplerFromTraceEnv(process.env),
+    sampler: sampler ?? samplerFromTraceEnv(process.env),
     // Explicit pipeline: the exporter still reads OTEL_EXPORTER_OTLP_ENDPOINT/
     // HEADERS itself. The name processor starts unmatched-route server spans as
     // `{method} (unmatched)`; matched routes get renamed at response end from
     // rpcMetadata, so only scanner probes keep the label.
-    spanProcessors: [new FetchSpanNameProcessor(), new BatchSpanProcessor(new OTLPTraceExporter())],
+    spanProcessors: [
+      new FetchSpanNameProcessor(),
+      new BatchSpanProcessor({ exporter: new OTLPTraceExporter() }),
+    ],
   });
 
-  // Defaults: W3C tracecontext + baggage propagators, AsyncLocalStorage context.
-  provider.register();
+  registerTracerProvider(provider);
   registerInstrumentations({
     tracerProvider: provider,
     instrumentations: await instrumentations(),
@@ -145,7 +173,7 @@ export async function startTracing(config: TracingConfig): Promise<void> {
 
 // Flush in-flight spans on rollout, then hand the signal back to Node's default
 // handling so the exit code stays exactly what it was before instrumentation.
-function registerShutdownFlush(provider: NodeTracerProvider): void {
+function registerShutdownFlush(provider: TracerProvider): void {
   const FLUSH_TIMEOUT_MS = 2000;
   for (const signal of ['SIGTERM', 'SIGINT'] as const) {
     process.once(signal, () => {

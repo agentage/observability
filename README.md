@@ -11,13 +11,13 @@ tracing stays completely inert until you point it at a collector.
 npm install @agentage/observability
 ```
 
-| Runtime            | Wiring                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------- |
-| Express / Node     | `node --import @agentage/observability/bootstrap dist/index.js` (Dockerfile `CMD`, or `NODE_OPTIONS`)   |
-| stdio MCP server   | `#!/usr/bin/env -S node --import @agentage/observability/bootstrap`                                     |
-| Next.js            | `src/instrumentation.ts`: `export { register } from '@agentage/observability/next';` (+ `@vercel/otel`) |
-| React / browser    | `<ErrorReporter endpoint="/api/client-errors" service="web" userId={user?.id} />` from `/react`         |
-| Workers, Deno, Bun | `export const GET = health();` from `/health` - zero dependencies, no Node APIs, edge-safe              |
+| Runtime            | Wiring                                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------------------- |
+| Express / Node     | `node --import @agentage/observability/bootstrap dist/index.js` (Dockerfile `CMD`, or `NODE_OPTIONS`) |
+| stdio MCP server   | `#!/usr/bin/env -S node --import @agentage/observability/bootstrap`                                   |
+| Next.js            | `src/instrumentation.ts`: `export { register } from '@agentage/observability/next';`                  |
+| React / browser    | `<ErrorReporter endpoint="/api/client-errors" service="web" userId={user?.id} />` from `/react`       |
+| Workers, Deno, Bun | `export const GET = health();` from `/health` - zero dependencies, no Node APIs, edge-safe            |
 
 `--import`, never `--require`: a CJS preload cannot patch `import`ed modules, so your Express and
 HTTP spans silently vanish. `@opentelemetry/api` is a **peer** - install it alongside, since two

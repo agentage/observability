@@ -3,7 +3,7 @@ import { trace, SpanKind, SpanStatusCode } from '@opentelemetry/api';
 import { setMcpTool, markSpanError, wrapToolHandler } from '../../src/mcp.js';
 import { createLogger } from '../../src/log.js';
 import { FetchSpanNameProcessor } from '../../src/internal/span-names.js';
-import type { Span } from '@opentelemetry/sdk-trace-base';
+import type { Span } from '@opentelemetry/sdk-trace';
 
 afterEach(() => {
   vi.restoreAllMocks();

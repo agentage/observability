@@ -1,5 +1,5 @@
 import { SpanKind, type Context } from '@opentelemetry/api';
-import type { Span, SpanProcessor } from '@opentelemetry/sdk-trace-base';
+import type { Span, SpanProcessor } from '@opentelemetry/sdk-trace';
 
 // Param-shaped path segments: numeric ids, hex ids (mongo/sha), uuids.
 const ID_SEGMENT =
@@ -42,8 +42,7 @@ export function readableRoute(route: string): string {
 
 /**
  * `fetch GET http://host/api/mcps?page=1` -> `GET /api/mcps` (semconv
- * `{method} {route}`). Returns null for spans that are not \@vercel/otel
- * fetch-client spans, which stay untouched.
+ * `{method} {route}`). Other spans stay untouched.
  */
 function normalizeFetchSpanName(name: string): string | null {
   const m = /^fetch\s+([A-Z]+)\s+(\S+)$/.exec(name);
@@ -52,8 +51,8 @@ function normalizeFetchSpanName(name: string): string | null {
 }
 
 /**
- * Span processor rewriting \@vercel/otel's `fetch {method} {full-url}` client
- * span names on start - the full URL (query included) makes every facet
+ * Span processor rewriting `fetch {method} {full-url}` client span names on
+ * start - the full URL (query included) makes every facet
  * combination its own operation in SigNoz, destroying grouping. The target
  * host stays available in the http.* attributes.
  */
