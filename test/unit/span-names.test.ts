@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { routeFromUrl, FetchSpanNameProcessor } from '../../src/internal/span-names.js';
-import type { Span } from '@opentelemetry/sdk-trace-base';
+import type { Span } from '@opentelemetry/sdk-trace';
 import type { Context } from '@opentelemetry/api';
 
 describe('routeFromUrl', () => {

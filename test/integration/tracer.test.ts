@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { propagation, ROOT_CONTEXT, SpanKind } from '@opentelemetry/api';
-import { SamplingDecision } from '@opentelemetry/sdk-trace-base';
-import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
+import { SamplingDecision, TracerProvider } from '@opentelemetry/sdk-trace';
 import { isHealthProbePath } from '../../src/internal/config.js';
-import { samplerFromTraceEnv } from '../../src/internal/tracer.js';
+import { registerTracerProvider, samplerFromTraceEnv } from '../../src/internal/tracer.js';
 
 const TRACE_ID = 'a3ce929d0e0e4736aab7ab4f8422d25c';
 
@@ -72,7 +71,7 @@ describe('samplerFromTraceEnv', () => {
 
 describe('provider registration defaults', () => {
   it('registers the W3C tracecontext + baggage propagators', () => {
-    new NodeTracerProvider().register();
+    registerTracerProvider(new TracerProvider());
     expect(propagation.fields()).toEqual(expect.arrayContaining(['traceparent', 'baggage']));
   });
 });

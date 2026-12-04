@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { trace, SpanStatusCode } from '@opentelemetry/api';
 import {
-  BasicTracerProvider,
+  TracerProvider,
   InMemorySpanExporter,
   SimpleSpanProcessor,
   type ReadableSpan,
-} from '@opentelemetry/sdk-trace-base';
+} from '@opentelemetry/sdk-trace';
 import {
   installMcpPatch,
   patchMcpServerModule,
@@ -62,7 +62,9 @@ const textResult = (text: string): ToolResult => ({ content: [{ type: 'text', te
 
 const lines: Record<string, unknown>[] = [];
 const exporter = new InMemorySpanExporter();
-const provider = new BasicTracerProvider({ spanProcessors: [new SimpleSpanProcessor(exporter)] });
+const provider = new TracerProvider({
+  spanProcessors: [new SimpleSpanProcessor({ exporter })],
+});
 
 const toolLines = (): Record<string, unknown>[] => lines.filter((line) => line.kind === 'tool');
 const errorLines = (): Record<string, unknown>[] =>
